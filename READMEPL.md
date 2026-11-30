@@ -20,12 +20,12 @@ Służy do ćwiczeń z analityki.
 ## Po co
 
 Prawdziwe dane sklepów są prywatne, a publiczne zbiory są małe, zbyt czyste albo nie zawierają prawidłowej odpowiedzi.
-Data Generator daje analitykom, trenerom i zespołom BI (business intelligence, czyli raporty i dashboardy dla firmy)
-sklep, który zachowuje się jak prawdziwy: klientów, którzy wracają albo odchodzą, szczyty w Black Friday (listopadowy
-dzień wyprzedaży), koszyki produktów kupowanych razem, anulowane zamówienia, spóźnione paczki kosztujące gwiazdki w
-ocenach, kampanie zmieniające ruch oraz testy A/B (A/B tests, czyli eksperymenty, w których losowo wybrana część
-klientów widzi nową wersję, a reszta starą) ze znanym prawdziwym efektem. Kolumny prawdy (truth columns) zapisują
-prawidłową odpowiedź, więc wynik analizy możesz z nią porównać. Duży zbiór (Large) powstaje w ok. 5 sekund.
+Data Generator daje analitykom, trenerom i zespołom BI sklep, który zachowuje się jak prawdziwy: klientów, którzy
+wracają albo odchodzą, szczyty w Black Friday (listopadowy dzień wyprzedaży), koszyki produktów kupowanych razem,
+anulowane zamówienia, spóźnione paczki kosztujące gwiazdki w ocenach, kampanie zmieniające ruch oraz testy A/B (A/B
+tests, czyli eksperymenty, w których losowo wybrana część klientów widzi nową wersję, a reszta starą) ze znanym
+prawdziwym efektem. Kolumny prawdy (truth columns) zapisują prawidłową odpowiedź, więc wynik analizy możesz z nią
+porównać. Duży zbiór (Large) powstaje w ok. 5 sekund.
 
 ## Co możesz analizować
 
