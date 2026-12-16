@@ -153,7 +153,7 @@ way. Every issue has a row in `quality_issue_data`:
 
 Anomalies are part of the shop's behaviour and are on by default (`inject_anomalies = True` in
 `settings/quality_settings.py`). Each one has a row in `anomaly_data`; fraudulent order lines also have
-`is_fraud = True` in `order_data` and `sales_data`.
+`is_fraud = True` in `order_data` and `sales_data`. In the app it is **Advanced → Anomalies**.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -524,7 +524,7 @@ keep their units.
 |---|---|
 | `stockouts` | `False` (default): an express delivery fills an empty shelf the same day (`is_express` in `purchase_order_data`), so every order line is served and the 16 tables of 1.7.1 stay exactly as they were. `True`: a line that does not fit the stock is lost; it leaves `order_data` and every table built on it, and `lost_demand_data` keeps it as the truth |
 
-With `stockouts = True` the sales are lower than the demand. An analysis that forecasts from `order_data` alone sees
+In the app `stockouts` is **Advanced → Stockouts**. With `stockouts = True` the sales are lower than the demand. An analysis that forecasts from `order_data` alone sees
 fewer sales on the days a product was out of stock and has to tell "nobody wanted it" from "it was not there". The
 buyer by eye reacts late to a fast rise in demand, so the most lines are lost around Black Friday and in December. A
 session whose whole order was lost keeps no `order_id`, orders are numbered again, and fraud rings and shop outages
@@ -538,7 +538,8 @@ most of which sell only a few units in two years.
 Markdowns are off by default (`markdowns = False` in `settings/inventory_settings.py`): `markdown_data` and
 `outlet_data` stay empty and the 21 tables of 1.8.2 come out of seed 42 exactly as before, byte for byte. They need
 `stockouts = True`, because a sold-out markdown is not refilled by an express delivery. All markdown draws come from
-their own random stream (`markdowns`).
+their own random stream (`markdowns`). In the app it is **Advanced → Markdowns**, which unlocks once Stockouts is on;
+a run with markdowns takes about 20 s at Small, 1 minute at Medium and 6 minutes at Large.
 
 **Slow stock.** Once a week (`markdown_review_weekday`, Monday) a manager looks at the stock "by eye": a product on sale
 for at least `markdown_min_age_days = 90` with at least `markdown_min_stock = 3` units is slow when its stock would

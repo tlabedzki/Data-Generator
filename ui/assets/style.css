@@ -136,10 +136,19 @@ body { color: var(--dg-ink); font-family: var(--dg-sans); -webkit-font-smoothing
 .dg-subgroup-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
                     gap: 4px 16px; margin: 36px 0 6px; }
 .dg-subgroup-head .dg-subgroup-title { margin: 0; }
-/* New random seed switch: on the line of the Seed field and Dirty data buttons (Advanced, three columns). */
+/* Advanced switches: title, a switch on the line of the Seed field and Dirty data buttons, caption below. */
 .dg-switch-row { display: flex; align-items: center; min-height: var(--input-height-md, 42px); }
 .dg-switch-row .mantine-Switch-body { align-items: center; }
-@media (max-width: 47.99em) { .dg-switch-spacer { display: none; } .dg-switch-row { min-height: 0; } }
+.dg-switch-row > .mantine-SegmentedControl-root { flex: 1; }
+/* A short caption under a switch reads like an input description ("same seed, same data"). */
+.dg-caption-short { font-size: 12px; line-height: 1.2; }
+/* Labels and descriptions of inputs keep the rhythm of the label, control and caption stacks next to them. */
+.dg-section .mantine-InputWrapper-label { vertical-align: top; }
+.dg-section .mantine-NumberInput-wrapper { margin-bottom: 4px; }
+/* Three columns from 48em: the Dirty data buttons get narrow, so their labels shrink to keep "High" inside. */
+@media (min-width: 48em) and (max-width: 64em) {
+  #quality-level .mantine-SegmentedControl-label { padding-left: 4px; padding-right: 4px; font-size: 13px; }
+}
 .dg-weights-readout { display: none; }
 .dg-readout-item { font-family: var(--dg-num); font-feature-settings: var(--dg-num-features); font-size: 13px;
                    color: var(--dg-ink); white-space: nowrap; }

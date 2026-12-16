@@ -187,9 +187,12 @@ describes it: `data_language = "pl"` in `settings/main_settings.py` writes the s
 ### App
 
 The app walks you through four steps: parameters, preview, charts and downloads. Pick a size (Small under a second,
-Medium about 1 second, Large about 5 seconds), set the years and growth, and open **Advanced** for the seed, the dirty
-data level and the month and weekday weights, which you drag. Every table downloads as CSV or Parquet, one by one or
-as a ZIP.
+Medium about 1 second, Large about 5 seconds), set the years and growth, and open **Advanced** for the seed, the
+dirty data level and the month and weekday weights, which you drag. Three switches there turn the shop's events on
+and off: **Stockouts** (lost sales, `lost_demand_data`), **Markdowns** (`markdown_data` and `outlet_data`; needs
+Stockouts and takes about 20 s at Small, 1 minute at Medium and 6 minutes at Large) and **Anomalies** (fraud,
+outages and return spikes, on by default). A table left empty by a switch says in the preview which one fills it.
+Every table downloads as CSV or Parquet, one by one or as a ZIP.
 
 ## Data
 

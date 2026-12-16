@@ -130,17 +130,31 @@ def parameter_fields():
                              description="same seed, same data"),
         "quality": dmc.Stack([
             dmc.Text("Dirty data", className="dg-label"),
-            dmc.SegmentedControl(id="quality-level", value=defaults.data_quality_level, size="md", fullWidth=True,
-                                 data=[{"value": k, "label": QUALITY_LABELS[k]} for k in service.DATA_QUALITY_LEVELS]),
+            # In a row as tall as the inputs, so the caption starts on the line of the captions next to it.
+            html.Div(dmc.SegmentedControl(
+                id="quality-level", value=defaults.data_quality_level, size="md", fullWidth=True,
+                data=[{"value": k, "label": QUALITY_LABELS[k]} for k in service.DATA_QUALITY_LEVELS]),
+                className="dg-switch-row"),
             dmc.Text("Missing values, typos, mixed formats, outliers and duplicate customers for cleaning practice. "
                      "Every issue is listed with its clean value in the Data issues table.", className="dg-caption")],
             gap=4),
-        # An empty label line, then a box as tall as the inputs: the switch sits on the line of the Seed field and the
-        # Dirty data buttons, not in the middle of the cell (style.css drops the spacer when the columns stack).
-        "new_seed": dmc.Stack([
-            dmc.Text("\u00a0", className="dg-label dg-switch-spacer", **{"aria-hidden": "true"}),
-            html.Div(dmc.Switch(id="new-seed", label="New random seed on every run", size="md", color="petrol"),
-                     className="dg-switch-row")], gap=4),
+        "new_seed": feature_switch("new-seed", "Random seed", "New seed on every run", False,
+                                   "different data on every run", short=True),
+        # Generator features that are off (or on) in settings/ and would otherwise never change in the app.
+        "stockouts": feature_switch(
+            "stockouts", "Stockouts", "Lose sales if empty", defaults.stockouts,
+            "Off: an express delivery refills an empty shelf the same day. On: an order line the stock cannot serve "
+            "is lost and goes to the Lost demand table, so sales are lower than demand."),
+        "markdowns": feature_switch(
+            "markdowns", "Markdowns", "Mark down slow stock", defaults.markdowns,
+            "Weekly markdowns of slow products, a clearance before a product is withdrawn and an outlet for the "
+            "stock left. Fills the Markdowns and Outlet sales tables. Needs Stockouts. A run takes about 20 s at "
+            "Small, 1 min at Medium and 6 min at Large.",
+            disabled=not defaults.stockouts),
+        "anomalies": feature_switch(
+            "anomalies", "Anomalies", "Fraud and outages", defaults.anomalies,
+            "Fraud rings, a shop outage day each year and a return spike, each listed in the Anomalies table; fraud "
+            "lines get is_fraud. Off: an empty Anomalies table and no fraud."),
         "weights": [
             # The reset button shares the line of the title; the caption runs below both.
             html.Div([
@@ -154,6 +168,18 @@ def parameter_fields():
             weights_block("day", "Weekdays", WEEKDAYS, defaults.weekday_seasonality),
         ],
     }
+
+
+def feature_switch(switch_id, title, label, checked, caption, disabled=False, short=False):
+    """
+    A label, a switch on the line of the inputs next to it and a caption: the layout of Seed and Dirty data. A short
+    caption takes the style of an input description ("same seed, same data").
+    """
+    return dmc.Stack([
+        dmc.Text(title, className="dg-label"),
+        html.Div(dmc.Switch(id=switch_id, label=label, checked=checked, disabled=disabled, size="md", color="petrol"),
+                 className="dg-switch-row"),
+        dmc.Text(caption, className="dg-caption dg-caption-short" if short else "dg-caption")], gap=4)
 
 
 def generate_row():
@@ -195,8 +221,8 @@ def parameters():
     advanced = dmc.Accordion(dmc.AccordionItem([
         dmc.AccordionControl("Advanced"),
         dmc.AccordionPanel([
-            dmc.SimpleGrid([f["seed"], f["new_seed"], f["quality"]], cols={"base": 1, "sm": 3}, spacing="xl",
-                           verticalSpacing="lg"),
+            dmc.SimpleGrid([f["seed"], f["new_seed"], f["quality"], f["stockouts"], f["markdowns"], f["anomalies"]],
+                           cols={"base": 1, "sm": 3}, spacing="xl", verticalSpacing="lg"),
             *f["weights"],
         ]),
     ], value="advanced"), variant="default", className="dg-accordion", chevronPosition="left")
@@ -230,7 +256,7 @@ def page():
                        "Parquet.", className="dg-lead"),
             ], className="dg-hero"),
             section(1, "Parameters", "Pick a size, set the period, then generate. Advanced holds the seed, "
-                                     "dirty data and seasonality weights.",
+                                     "dirty data, shop events and seasonality weights.",
                     parameters(), "parameters"),
             section(2, "Preview", "Key numbers and the first rows of each table.",
                     placeholder("Generate data to see the preview."), "preview"),
@@ -296,7 +322,7 @@ def format_cell(value):
 CELL_TITLE_MIN = 24  # longer values may be cut with an ellipsis (CSS max-width); their cell carries the full text
 
 
-def table_view(data, key=""):
+def table_view(data, key="", hint=None):
     """
     One table preview in its own native scroll box (both directions, sticky header). The key gives every table and
     run a fresh box, so a new preview always starts at the first row and column instead of inheriting the scroll
@@ -314,7 +340,8 @@ def table_view(data, key=""):
                  **{"aria-label": "Table preview, scrolls in both directions"}),
         dmc.Text(f"First {nf.number(len(head), 0)} of {nf.number(len(data), 0)} rows and "
                  f"{data.shape[1]} columns. "
-                 "Download the files for the full table.", className="dg-caption", mt="sm"),
+                 + (hint if hint and data.empty else "Download the files for the full table."),
+                 className="dg-caption", mt="sm"),
     ]
 
 
@@ -476,10 +503,12 @@ def reset_weights(clicks):
     State("start-year", "value"), State("end-year", "value"), State("growth", "value"),
     State("weights-month-drag", "data"), State("weights-day-drag", "data"),
     State("language", "value"), State("seed", "value"), State("new-seed", "checked"), State("quality-level", "value"),
+    State("stockouts", "checked"), State("markdowns", "checked"), State("anomalies", "checked"),
     prevent_initial_call=True,
 )
 def start_run(clicks, customers, products, order_lines, start_year, end_year, growth, monthly, weekday, language, seed,
-              new_seed, quality_level="none"):
+              new_seed, quality_level="none", stockouts=service.GenerationParams.stockouts,
+              markdowns=service.GenerationParams.markdowns, anomalies=service.GenerationParams.anomalies):
     if not clicks:  # rendered, not clicked
         return no_update, no_update, no_update, no_update, no_update
     if new_seed:
@@ -490,7 +519,8 @@ def start_run(clicks, customers, products, order_lines, start_year, end_year, gr
             start_year=int(start_year), end_year=int(end_year), annual_growth_rate=float(growth) / 100,
             monthly_seasonality=tuple(float(v or 0) for v in monthly),
             weekday_seasonality=tuple(float(v or 0) for v in weekday), seed=int(seed), language=language,
-            data_quality_level=quality_level or "none",
+            data_quality_level=quality_level or "none", stockouts=bool(stockouts),
+            markdowns=bool(markdowns and stockouts), anomalies=bool(anomalies),
         )
     except (TypeError, ValueError):
         return no_update, True, error_box(["Fill in every parameter with a number."]), no_update, False
@@ -554,7 +584,33 @@ def show_table(name, run_id):
     if run is None or run.datasets is None:
         return no_update
     name = name or "sales_data"
-    return table_view(run.datasets[name], key=f"{run_id}-{name}")
+    return table_view(run.datasets[name], key=f"{run_id}-{name}", hint=empty_table_hint(name, run.params))
+
+
+# The switch in Advanced that fills a table the run left empty, and when it is off.
+EMPTY_TABLE_HINTS = {
+    "lost_demand_data": ("stockouts", False, "Turn on Advanced \u2192 Stockouts to fill this table."),
+    "markdown_data": ("markdowns", False, "Turn on Advanced \u2192 Markdowns (with Stockouts) to fill this table."),
+    "outlet_data": ("markdowns", False, "Turn on Advanced \u2192 Markdowns (with Stockouts) to fill this table."),
+    "anomaly_data": ("anomalies", False, "Turn on Advanced \u2192 Anomalies to fill this table."),
+    "quality_issue_data": ("data_quality_level", "none",
+                           "Pick a level in Advanced \u2192 Dirty data to fill this table."),
+}
+
+
+def empty_table_hint(name, params):
+    """One sentence for a table that is empty because a setting of this run was off, else None."""
+    field, off, sentence = EMPTY_TABLE_HINTS.get(name, (None, None, None))
+    if field is None or params is None or getattr(params, field) != off:
+        return None
+    return sentence
+
+
+@app.callback(Output("markdowns", "disabled"), Output("markdowns", "checked"), Input("stockouts", "checked"),
+              prevent_initial_call=True)
+def markdowns_need_stockouts(stockouts):
+    """Markdowns run only with stockouts: the switch is off and locked until Stockouts is on."""
+    return not stockouts, False if not stockouts else no_update
 
 
 @app.callback(Output("file-list", "children"), Input("file-format", "value"), State("result-id", "data"))

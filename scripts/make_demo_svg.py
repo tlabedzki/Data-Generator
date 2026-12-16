@@ -167,7 +167,11 @@ async def capture(browser, url, shots):
                 values: d.y.map(Number), zero: y0 + L.yaxis.d2p(0), range: L.yaxis.range,
                 ceiling: Math.min(gd.layout.meta.max, L.yaxis.range[1] * 0.88), step: gd.layout.meta.step,
                 label_bottom: label.bottom + scrollY, label_height: label.height}); })()"""))
-        top = r4(months["y"][10] - VH * 0.56)
+        # The frame opens in the blank line above the weights title, not through the Advanced switches above it.
+        title = json.loads(await js("JSON.stringify([...document.querySelectorAll('h4')].find("
+                                    "h => h.textContent.includes('Seasonality weights')).getBoundingClientRect().top"
+                                    " + scrollY)"))
+        top = r4(title - 32)
         await js(f"window.scrollTo(0, {top})")
         await js("""(() => { const gd = document.querySelector('#weights-month-graph .js-plotly-plot');
             const y = gd.data[0].y.slice(), text = gd.data[0].text.slice();

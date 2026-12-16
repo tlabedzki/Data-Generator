@@ -14,6 +14,7 @@ from types import ModuleType
 import pandas as pd
 
 import func.generator as g
+import settings.inventory_settings as inv
 import settings.main_settings as s
 import settings.quality_settings as qs
 
@@ -60,6 +61,9 @@ class GenerationParams:
     seed: int | None = 42
     language: str = "en"
     data_quality_level: str = qs.data_quality_level
+    stockouts: bool = inv.stockouts
+    markdowns: bool = inv.markdowns
+    anomalies: bool = qs.inject_anomalies
 
     def errors(self) -> list[str]:
         """Return a list of readable validation errors; an empty list means the parameters are valid."""
@@ -84,6 +88,8 @@ class GenerationParams:
             problems.append(f"language must be one of {sorted(LANGUAGES)}.")
         if self.data_quality_level not in DATA_QUALITY_LEVELS:
             problems.append(f"data_quality_level must be one of {DATA_QUALITY_LEVELS}.")
+        if self.markdowns and not self.stockouts:
+            problems.append("markdowns need stockouts: a sold-out markdown is not refilled by an express delivery.")
         problems += _weights_errors("monthly_seasonality", self.monthly_seasonality, 12)
         problems += _weights_errors("weekday_seasonality", self.weekday_seasonality, 7)
         return problems
@@ -106,7 +112,11 @@ class GenerationParams:
 
     def to_quality_settings(self) -> dict[str, object]:
         """Map the parameters to the names used in settings.quality_settings."""
-        return {"data_quality_level": self.data_quality_level}
+        return {"data_quality_level": self.data_quality_level, "inject_anomalies": self.anomalies}
+
+    def to_inventory_settings(self) -> dict[str, object]:
+        """Map the parameters to the names used in settings.inventory_settings."""
+        return {"stockouts": self.stockouts, "markdowns": self.markdowns}
 
     def as_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -156,5 +166,6 @@ def generate(params: GenerationParams, progress: g.ProgressCallback | None = Non
         raise ValueError(" ".join(problems))
 
     with (_GENERATION_LOCK, overridden_settings(params.to_settings()),
-          overridden_settings(params.to_quality_settings(), qs)):
+          overridden_settings(params.to_quality_settings(), qs),
+          overridden_settings(params.to_inventory_settings(), inv)):
         return g.run_generation_pipeline(progress=progress)

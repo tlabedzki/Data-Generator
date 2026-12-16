@@ -202,8 +202,12 @@ a `data_quality_level` w `settings/quality_settings.py` włącza brudne dane.
 
 Aplikacja prowadzi przez cztery kroki: parametry, podgląd, wykresy i pobieranie. Wybierz rozmiar (Small poniżej
 sekundy, Medium ok. 1 sekundy, Large ok. 5 sekund), ustaw lata i wzrost, a potem otwórz **Advanced**: tam są seed,
-poziom brudnych danych oraz wagi miesięcy i dni tygodnia, które ustawiasz przeciąganiem. Każdą tabelę pobierzesz jako
-CSV albo Parquet, pojedynczo albo w pliku ZIP.
+poziom brudnych danych oraz wagi miesięcy i dni tygodnia, które ustawiasz przeciąganiem. Trzy przełączniki włączają
+tam zdarzenia w sklepie: **Stockouts** (utracona sprzedaż, `lost_demand_data`), **Markdowns** (`markdown_data` i
+`outlet_data`; wymagają Stockouts i wydłużają generowanie: ok. 20 s przy Small, 1 minuty przy Medium i 6 minut przy
+Large) oraz **Anomalies** (oszustwa, awarie i skoki zwrotów, domyślnie włączone). Tabela pusta przez wyłączony
+przełącznik mówi w podglądzie, który ją wypełnia. Każdą tabelę pobierzesz jako CSV albo Parquet, pojedynczo albo w
+pliku ZIP.
 
 ## Dane
 
