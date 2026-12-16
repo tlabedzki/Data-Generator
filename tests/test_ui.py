@@ -109,3 +109,24 @@ def test_fonts_are_bundled_locally():
         assert (assets / url).is_file(), url
     assert len(list((assets / "fonts").glob("OFL-*.txt"))) == 1
     assert len(list((assets / "fonts").glob("*.woff2"))) == 2
+
+
+def test_start_screen_is_one_centred_label():
+    """Dash's top-left "Loading..." is hidden; one label outside the React root stands in and hides with the page."""
+    import re
+    from pathlib import Path
+
+    page = ui_app.app.server.test_client().get("/").get_data(as_text=True)
+    assert page.count('class="dg-boot"') == 1 and page.index('class="dg-boot"') < page.index('id="react-entry-point"')
+    assert 'rel="preload"' in page and "inter-latin-wght-normal.woff2" in page
+    css = (Path(ui_app.__file__).parent / "assets" / "style.css").read_text(encoding="utf-8")
+    assert "._dash-loading { display: none; }" in css
+    assert "body:has(.dg-page) .dg-boot { display: none; }" in css
+    reduced = re.search(r"@media \(prefers-reduced-motion: reduce\) \{(.*)\}", css).group(1)
+    assert "animation: none" in reduced and ".dg-boot-dots" in reduced
+
+
+def test_reset_button_shares_the_weights_title_line():
+    head = [c for c in ui_app.parameter_fields()["weights"] if getattr(c, "className", "") == "dg-subgroup-head"]
+    assert len(head) == 1
+    assert [getattr(c, "id", None) or c.children for c in head[0].children] == ["Seasonality weights", "weights-reset"]

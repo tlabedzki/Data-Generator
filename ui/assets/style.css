@@ -131,7 +131,15 @@ body { color: var(--dg-ink); font-family: var(--dg-sans); -webkit-font-smoothing
 .dg-weights-graph { margin: 2px 0 6px; }
 .dg-weights-graph .js-plotly-plot { touch-action: none; user-select: none; }
 .dg-weights-graph .is-dragging { cursor: ns-resize; }
-.dg-weights-reset { flex: none; padding-left: 0; }
+.dg-weights-reset { flex: none; padding-inline: 0; }
+/* Title and Restore defaults on one line; on a narrow screen the button wraps under the title. */
+.dg-subgroup-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+                    gap: 4px 16px; margin: 36px 0 6px; }
+.dg-subgroup-head .dg-subgroup-title { margin: 0; }
+/* New random seed switch: on the line of the Seed field and Dirty data buttons (Advanced, three columns). */
+.dg-switch-row { display: flex; align-items: center; min-height: var(--input-height-md, 42px); }
+.dg-switch-row .mantine-Switch-body { align-items: center; }
+@media (max-width: 47.99em) { .dg-switch-spacer { display: none; } .dg-switch-row { min-height: 0; } }
 .dg-weights-readout { display: none; }
 .dg-readout-item { font-family: var(--dg-num); font-feature-settings: var(--dg-num-features); font-size: 13px;
                    color: var(--dg-ink); white-space: nowrap; }
@@ -161,3 +169,18 @@ body { color: var(--dg-ink); font-family: var(--dg-sans); -webkit-font-smoothing
   .dg-progress-wrap { max-width: none; }
 }
 @media (max-width: 760px) { .dg-h1 br { display: none; } }
+
+/* Start screen (index_string in ui/app.py): Dash's own top-left "Loading..." changed its line height twice while the
+   fonts and Mantine styles arrived, so it jumped. One fixed, centred label stands in for it and goes away by itself
+   as soon as the page is rendered; fixed position, so nothing else moves when it does. */
+._dash-loading { display: none; }
+.dg-boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+           font: 600 18px/24px var(--dg-sans); letter-spacing: -0.01em; color: var(--dg-ink);
+           pointer-events: none; z-index: 1; opacity: 0; transition: opacity .2s ease-out; }
+.dg-fonts .dg-boot { opacity: 1; }
+.dg-boot-dots span { color: var(--dg-copper); animation: dg-boot-dot 1.2s ease-in-out infinite both; }
+.dg-boot-dots span:nth-child(2) { animation-delay: .2s; }
+.dg-boot-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes dg-boot-dot { 0%, 80%, 100% { opacity: .15; } 40% { opacity: 1; } }
+body:has(.dg-page) .dg-boot { display: none; }
+@media (prefers-reduced-motion: reduce) { .dg-boot { transition: none; } .dg-boot-dots span { animation: none; } }

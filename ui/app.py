@@ -135,15 +135,21 @@ def parameter_fields():
             dmc.Text("Missing values, typos, mixed formats, outliers and duplicate customers for cleaning practice. "
                      "Every issue is listed with its clean value in the Data issues table.", className="dg-caption")],
             gap=4),
-        "new_seed": dmc.Stack(dmc.Switch(id="new-seed", label="New random seed on every run", size="md",
-                                         color="petrol"), justify="center", h="100%", pt=18),
+        # An empty label line, then a box as tall as the inputs: the switch sits on the line of the Seed field and the
+        # Dirty data buttons, not in the middle of the cell (style.css drops the spacer when the columns stack).
+        "new_seed": dmc.Stack([
+            dmc.Text("\u00a0", className="dg-label dg-switch-spacer", **{"aria-hidden": "true"}),
+            html.Div(dmc.Switch(id="new-seed", label="New random seed on every run", size="md", color="petrol"),
+                     className="dg-switch-row")], gap=4),
         "weights": [
-            dmc.Group([
-                dmc.Text("Drag a point up or down to set its weight. Weights are relative: they are normalized "
-                         "and get some random noise, like real demand.", className="dg-caption"),
+            # The reset button shares the line of the title; the caption runs below both.
+            html.Div([
+                html.H4("Seasonality weights", className="dg-subgroup-title"),
                 dmc.Button("Restore defaults", id="weights-reset", variant="subtle", color="petrol", size="compact-sm",
                            className="dg-weights-reset"),
-            ], justify="space-between", align="flex-start", wrap="wrap", gap="xs", mb="sm"),
+            ], className="dg-subgroup-head"),
+            dmc.Text("Drag a point up or down to set its weight. Weights are relative: they are normalized "
+                     "and get some random noise, like real demand.", className="dg-caption", mb="sm"),
             weights_block("month", "Months", MONTHS, defaults.monthly_seasonality),
             weights_block("day", "Weekdays", WEEKDAYS, defaults.weekday_seasonality),
         ],
@@ -191,7 +197,6 @@ def parameters():
         dmc.AccordionPanel([
             dmc.SimpleGrid([f["seed"], f["new_seed"], f["quality"]], cols={"base": 1, "sm": 3}, spacing="xl",
                            verticalSpacing="lg"),
-            html.H4("Seasonality weights", className="dg-subgroup-title"),
             *f["weights"],
         ]),
     ], value="advanced"), variant="default", className="dg-accordion", chevronPosition="left")
@@ -374,6 +379,36 @@ def file_list(run, file_format):
 app = Dash(__name__, title="Data Generator", assets_folder=os.path.join(os.path.dirname(__file__), "assets"),
            suppress_callback_exceptions=True)
 app.layout = page
+
+# Start screen: one centred "Loading…" in the app typeface, outside the React root so it never re-mounts while Dash
+# boots. style.css hides Dash's own top-left "Loading..." and hides this label once the page (.dg-page) is in.
+# The preload lets Inter arrive before the first paint, so the label does not swap from the fallback font.
+BOOT_LABEL = ('<div class="dg-boot" role="status">Loading<span class="dg-boot-dots" aria-hidden="true">'
+              '<span>.</span><span>.</span><span>.</span></span></div>'
+              # Shown once Inter is in (or after 1 s anyway), so its first frame is not in the fallback font.
+              '<script>(function () { var show = function () { document.documentElement.classList.add("dg-fonts"); };'
+              ' (document.fonts ? document.fonts.load("600 18px Inter") : Promise.resolve()).then(show, show);'
+              ' setTimeout(show, 1000); })();</script>')
+app.index_string = f"""<!DOCTYPE html>
+<html lang="en">
+    <head>
+        {{%metas%}}
+        <title>{{%title%}}</title>
+        {{%favicon%}}
+        <link rel="preload" href="{app.get_asset_url('fonts/inter-latin-wght-normal.woff2')}" as="font"
+              type="font/woff2" crossorigin>
+        {{%css%}}
+    </head>
+    <body>
+        {BOOT_LABEL}
+        {{%app_entry%}}
+        <footer>
+            {{%config%}}
+            {{%scripts%}}
+            {{%renderer%}}
+        </footer>
+    </body>
+</html>"""
 
 
 @app.callback(
