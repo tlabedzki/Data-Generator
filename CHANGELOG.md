@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+### [Unreleased] - proposed 1.10.0
+Security:
+- pyarrow moves from 18.1 to 26.0.1. Versions below 26.0.1 have a memory-safety hole in the Brotli decoder
+  (CVE-2026-111497, GHSA-9v8h-qqgm-4m35) that a crafted Parquet file can reach. The generator only writes
+  Parquet files and never reads one, and the generated tables are the same as before. To update, run `pip install -r requirements.txt` again.
+- brotli, used only by the README demo script, needs at least 1.2.1 for the same reason.
+
 ### 1.9.0 - 2026-11-28
 Added:
 - Markdowns, clearance and the outlet behind a new setting `markdowns` in `settings/inventory_settings.py` (off by default, needs `stockouts = True`; described in `docs/settings.md`, section Markdowns, Clearance And The Outlet). Once a week a manager "by eye" marks down slow stock, stock that would last more than 180 days at the sales of the last 8 weeks, by 10% to 50% for three to eight weeks. Six weeks before a product is withdrawn the buyer stops ordering it and its stock gets a clearance markdown of 30% to 60%; on the withdrawal day an outlet takes what is left at 30% of the net purchase price.
