@@ -4,7 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-### [Unreleased] - proposed 1.10.0
+### 1.10.0 - 2026-12-31
+Added:
+- Three switches in the app under Advanced, next to the seed and the dirty data level: Stockouts (`stockouts`),
+  Markdowns (`markdowns`) and Anomalies (`inject_anomalies`). They start at the values from `settings/`. Markdowns
+  stay locked until Stockouts is on, because the generator needs both.
+- `GenerationParams` in `func/service.py` takes `stockouts`, `markdowns` and `anomalies`, and rejects markdowns
+  without stockouts.
+- The preview of a table left empty by a setting names the switch that fills it.
+- `tests/test_feature_switches.py` checks that each switch reaches the generator and fills or empties its tables.
+
+Changed:
+- One centred "Loading..." label in Inter while the app starts, instead of Dash's own label in the top-left corner,
+  which jumped while the fonts and styles arrived.
+- The fields and switches of Advanced sit on common lines, and Restore defaults shares the line of the Seasonality
+  weights title.
+- The README demo, both READMEs and `docs/settings.md` describe the new switches.
+
 Security:
 - pyarrow moves from 18.1 to 26.0.1. Versions below 26.0.1 have a memory-safety hole in the Brotli decoder
   (CVE-2026-111497, GHSA-9v8h-qqgm-4m35) that a crafted Parquet file can reach. The generator only writes
